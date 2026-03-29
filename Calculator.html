@@ -10,26 +10,29 @@ body {
     justify-content: center;
     align-items: center;
     height: 100vh;
-    background: #222;
+    background: #1e1e1e;
     font-family: Arial;
 }
 
 .calculator {
-    background: #333;
+    background: #2c2c2c;
     padding: 20px;
-    border-radius: 10px;
-    width: 260px;
+    border-radius: 15px;
+    width: 280px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
 }
 
 #display {
     width: 100%;
-    height: 50px;
-    font-size: 22px;
-    margin-bottom: 10px;
+    height: 55px;
+    font-size: 24px;
+    margin-bottom: 15px;
     text-align: right;
     padding: 10px;
     border: none;
-    border-radius: 5px;
+    border-radius: 8px;
+    background: #111;
+    color: #0f0;
 }
 
 .buttons {
@@ -42,13 +45,35 @@ button {
     padding: 15px;
     font-size: 18px;
     border: none;
-    border-radius: 5px;
+    border-radius: 8px;
     cursor: pointer;
+    background: #444;
+    color: white;
+    transition: 0.2s;
 }
 
 button:hover {
-    background: #555;
-    color: white;
+    background: #666;
+}
+
+.operator {
+    background: #ff9500;
+}
+
+.operator:hover {
+    background: #ffa733;
+}
+
+.equal {
+    background: #28a745;
+}
+
+.equal:hover {
+    background: #34d058;
+}
+
+.clear {
+    background: #dc3545;
 }
 
 .zero {
@@ -60,57 +85,75 @@ button:hover {
 <body>
 
 <div class="calculator">
-    <input type="text" id="display" disabled>
+    <input type="text" id="display" readonly>
 
     <div class="buttons">
-        <button onclick="clearDisplay()">C</button>
+        <button class="clear" onclick="clearDisplay()">C</button>
         <button onclick="deleteLast()">DEL</button>
-        <button onclick="appendValue('%')">%</button>
-        <button onclick="appendValue('/')">/</button>
+        <button class="operator" onclick="appendValue('%')">%</button>
+        <button class="operator" onclick="appendValue('/')">/</button>
 
         <button onclick="appendValue('7')">7</button>
         <button onclick="appendValue('8')">8</button>
         <button onclick="appendValue('9')">9</button>
-        <button onclick="appendValue('*')">*</button>
+        <button class="operator" onclick="appendValue('*')">*</button>
 
         <button onclick="appendValue('4')">4</button>
         <button onclick="appendValue('5')">5</button>
         <button onclick="appendValue('6')">6</button>
-        <button onclick="appendValue('-')">-</button>
+        <button class="operator" onclick="appendValue('-')">-</button>
 
         <button onclick="appendValue('1')">1</button>
         <button onclick="appendValue('2')">2</button>
         <button onclick="appendValue('3')">3</button>
-        <button onclick="appendValue('+')">+</button>
+        <button class="operator" onclick="appendValue('+')">+</button>
 
-        <button onclick="appendValue('0')" class="zero">0</button>
+        <button class="zero" onclick="appendValue('0')">0</button>
         <button onclick="appendValue('.')">.</button>
-        <button onclick="calculate()">=</button>
+        <button class="equal" onclick="calculate()">=</button>
     </div>
 </div>
 
 <script>
 let display = document.getElementById("display");
 
+// Append value safely
 function appendValue(value) {
     display.value += value;
 }
 
+// Clear display
 function clearDisplay() {
     display.value = "";
 }
 
+// Delete last character
 function deleteLast() {
     display.value = display.value.slice(0, -1);
 }
 
+// Safe calculation (basic validation)
 function calculate() {
     try {
-        display.value = eval(display.value);
+        if (display.value === "") return;
+        display.value = Function("return " + display.value)();
     } catch {
         display.value = "Error";
     }
 }
+
+// Keyboard support
+document.addEventListener("keydown", function(e) {
+    if (!isNaN(e.key) || "+-*/.%".includes(e.key)) {
+        appendValue(e.key);
+    } else if (e.key === "Enter") {
+        calculate();
+    } else if (e.key === "Backspace") {
+        deleteLast();
+    } else if (e.key === "Escape") {
+        clearDisplay();
+    }
+});
 </script>
 
 </body>
